@@ -21,12 +21,16 @@ hammer = split.copy()
 hammer[wrench | center] = 0
 block = cv.getStructuringElement(cv.MORPH_ELLIPSE, (181, 181))
 hammer = cv.morphologyEx(hammer, cv.MORPH_CLOSE, block)
+
+# Along the straight handle, span wider edge notches in its own direction.
+shaft = hammer[:, 1980:]
+horizontal = cv.getStructuringElement(cv.MORPH_RECT, (301, 1))
+hammer[:, 1980:] = cv.morphologyEx(shaft, cv.MORPH_CLOSE, horizontal)
 _, parts, sizes, _ = cv.connectedComponentsWithStats(hammer)
 hammer = parts == (1 + np.argmax(sizes[1:, cv.CC_STAT_AREA]))
 colors = np.zeros((*mask.shape, 3), np.uint8)
 for name, region, color in [
     ("wrench", wrench, (155, 175, 35)),
-    ("center", center, (60, 190, 250)),
     ("hammer", hammer, (200, 105, 175)),
 ]:
     colors[region] = color
